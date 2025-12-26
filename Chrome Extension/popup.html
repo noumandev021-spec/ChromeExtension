@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gmail AI Quick Reply</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 420px;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      overflow-x: hidden;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+      background-size: 400% 400%;
+      animation: gradientShift 3s ease infinite;
+      opacity: 0.1;
+      z-index: -1;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .header h1 {
+      color: #2c3e50;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .header .subtitle {
+      color: #7f8c8d;
+      font-size: 12px;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    
+    .main {
+      padding: 20px;
+      min-height: 500px;
+    }
+    
+    .status-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .status-success {
+      color: #27ae60;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .status-success::before {
+      content: '✓';
+      background: #27ae60;
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 8px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+      box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+    }
+    
+    .btn-success:hover {
+      box-shadow: 0 6px 20px rgba(39, 174, 96, 0.6);
+    }
+    
+    .emails-section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .emails-section h2 {
+      margin: 0 0 20px 0;
+      font-size: 18px;
+      color: #2c3e50;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .emails-section h2::before {
+      content: '📧';
+      font-size: 20px;
+    }
+    
+    .email-card {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .email-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .email-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .email-from {
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 6px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .email-from::before {
+      content: '👤';
+      font-size: 16px;
+    }
+    
+    .email-subject {
+      font-weight: 600;
+      color: #34495e;
+      margin-bottom: 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .email-subject::before {
+      content: '📝';
+      font-size: 14px;
+    }
+    
+    .email-body {
+      color: #7f8c8d;
+      font-size: 12px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+      max-height: 60px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+    }
+    
+    .reply-section {
+      border-top: 1px solid rgba(0,0,0,0.1);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+    
+    .reply-textarea {
+      width: 100%;
+      min-height: 80px;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      resize: vertical;
+      margin-bottom: 12px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      background: rgba(255,255,255,0.8);
+    }
+    
+    .reply-textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      background: white;
+    }
+    
+    .send-btn {
+      background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+    }
+    
+    .send-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(39, 174, 96, 0.6);
+    }
+    
+    .send-btn:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    
+    .no-emails {
+      text-align: center;
+      color: #7f8c8d;
+      padding: 40px 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .no-emails::before {
+      content: '🎉';
+      font-size: 24px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    
+    .loading {
+      text-align: center;
+      color: #7f8c8d;
+      padding: 40px 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .loading::before {
+      content: '⏳';
+      font-size: 24px;
+      display: block;
+      margin-bottom: 10px;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .email-count {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .email-count::before {
+      content: '📬';
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Gmail AI Quick Reply</h1>
+    <div class="subtitle">Smart Email Assistant</div>
+  </div>
+  
+  <div class="main">
+    <div class="status-section">
+      <div id="status" class="status-success">Gmail API Connected</div>
+      <div id="email-count" class="email-count" style="display: none;">0 unread emails</div>
+      <button id="load-emails-btn" class="btn">📬 Load Unread Emails</button>
+      <button id="test-btn" class="btn">🔗 Test Connection</button>
+    </div>
+    
+    <div class="emails-section">
+      <h2>Unread Emails</h2>
+      <div id="emails-list">
+        <div class="loading">Click "Load Unread Emails" to fetch emails</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="oauth.js"></script>
+  <script src="gmail.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
